@@ -1,9 +1,17 @@
 const { Pool } = require('pg');
 const env = require('./env');
 
+const isLocalDb =
+  env.databaseUrl.includes('localhost') ||
+  env.databaseUrl.includes('127.0.0.1');
+
 const pool = new Pool({
   connectionString: env.databaseUrl,
-  max: 20,
+  ssl:
+    !isLocalDb && process.env.PGSSLMODE !== 'disable'
+      ? { rejectUnauthorized: false }
+      : false,
+  max: process.env.VERCEL ? 5 : 20,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000,
 });
