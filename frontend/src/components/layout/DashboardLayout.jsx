@@ -43,9 +43,16 @@ export function DashboardLayout({
 
       <aside className={`dash__sidebar ${sidebarOpen ? 'dash__sidebar--open' : ''}`}>
         <div className="dash__brand">
-          <span className="navbar__wordmark">
-            TIE <span className="navbar__wordmark-accent">CLUB.</span>
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <img
+              src="/tie-logo.jpg"
+              alt="TIE — Think In English India"
+              className="navbar__logo-img"
+            />
+            <span className="navbar__wordmark">
+              TIE <span className="navbar__wordmark-accent">CLUB.</span>
+            </span>
+          </div>
           <button
             type="button"
             className="dash__menu-toggle"

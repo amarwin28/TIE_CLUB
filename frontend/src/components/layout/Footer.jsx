@@ -10,9 +10,16 @@ export function Footer() {
         <div className="footer__grid">
           <div>
             <div style={{ marginBottom: '0.75rem' }}>
-              <span className="navbar__wordmark">
-                TIE <span className="navbar__wordmark-accent">CLUB.</span>
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <img
+                  src="/tie-logo.jpg"
+                  alt="TIE — Think In English India"
+                  className="navbar__logo-img"
+                />
+                <span className="navbar__wordmark">
+                  TIE <span className="navbar__wordmark-accent">CLUB.</span>
+                </span>
+              </div>
               <div
                 style={{
                   fontSize: '0.75rem',

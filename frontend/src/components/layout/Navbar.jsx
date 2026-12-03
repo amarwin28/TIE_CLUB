@@ -30,6 +30,11 @@ export function Navbar() {
           onClick={handleNavClick}
           aria-label="TIE CLUB Home"
         >
+          <img
+            src="/tie-logo.jpg"
+            alt="TIE — Think In English India"
+            className="navbar__logo-img"
+          />
           <span className="navbar__wordmark">
             TIE <span className="navbar__wordmark-accent">CLUB.</span>
           </span>

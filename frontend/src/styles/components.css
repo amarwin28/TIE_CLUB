@@ -339,6 +339,17 @@
   letter-spacing: -0.03em;
 }
 
+.navbar__logo-img {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  flex-shrink: 0;
+  border: 1.5px solid var(--color-orange);
+}
+
 .navbar__brand-text {
   display: flex;
   flex-direction: column;
