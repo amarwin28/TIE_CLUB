@@ -3,12 +3,26 @@ const path = require('path');
 const { Client } = require('pg');
 const env = require('../config/env');
 
+const isLocalDb =
+  env.databaseUrl.includes('localhost') ||
+  env.databaseUrl.includes('127.0.0.1');
+
+const sslConfig =
+  !isLocalDb && process.env.PGSSLMODE !== 'disable'
+    ? { rejectUnauthorized: false }
+    : false;
+
 async function ensureDatabaseExists() {
+  if (!isLocalDb) return;
+
   const url = new URL(env.databaseUrl);
   const targetDb = url.pathname.replace('/', '');
   url.pathname = '/postgres';
 
-  const adminClient = new Client({ connectionString: url.toString() });
+  const adminClient = new Client({
+    connectionString: url.toString(),
+    ssl: sslConfig,
+  });
   await adminClient.connect();
   try {
     const res = await adminClient.query(
@@ -26,7 +40,10 @@ async function ensureDatabaseExists() {
 
 async function migrate() {
   await ensureDatabaseExists();
-  const client = new Client({ connectionString: env.databaseUrl });
+  const client = new Client({
+    connectionString: env.databaseUrl,
+    ssl: sslConfig,
+  });
   await client.connect();
   try {
     const schemaPath = path.join(__dirname, 'schema.sql');
