@@ -1,0 +1,83 @@
+/* ==========================================================================
+   TIE CLUB PLATFORM — Global Design Tokens
+   Exact Brand Colour System (Consistent Across All Panels)
+   ========================================================================== */
+
+:root {
+  /* Core Brand Palette */
+  --color-dark-graphite: #242424;
+  --color-charcoal: #353535;
+  --color-warm-ivory: #F0EEE8;
+  --color-dusty-white: #D9D5CC;
+  --color-orange: #F47732;
+  --color-deep-orange: #B95725;
+
+  /* Semantic Aliases */
+  --bg-primary: var(--color-warm-ivory);
+  --bg-secondary: var(--color-dusty-white);
+  --bg-dark: var(--color-dark-graphite);
+  --bg-surface-dark: var(--color-charcoal);
+
+  --text-primary: var(--color-dark-graphite);
+  --text-secondary: var(--color-charcoal);
+  --text-on-dark: var(--color-warm-ivory);
+  --text-muted-on-dark: var(--color-dusty-white);
+  --text-accent: var(--color-orange);
+
+  --accent-primary: var(--color-orange);
+  --accent-hover: var(--color-deep-orange);
+
+  --border-light: rgba(53, 53, 53, 0.14);
+  --border-dark: rgba(217, 213, 204, 0.16);
+  --border-accent: rgba(244, 119, 50, 0.45);
+
+  /* Typography */
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: 1.875rem;    /* 30px */
+  --text-4xl: 2.375rem;    /* 38px */
+  --text-5xl: 3.125rem;    /* 50px */
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* Radii */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.375rem;
+  --radius-full: 9999px;
+
+  /* Elevation / Shadows */
+  --shadow-sm: 0 2px 8px rgba(36, 36, 36, 0.06);
+  --shadow-md: 0 8px 24px rgba(36, 36, 36, 0.10);
+  --shadow-lg: 0 18px 40px rgba(36, 36, 36, 0.16);
+  --shadow-orange: 0 8px 24px rgba(244, 119, 50, 0.26);
+
+  /* Layout */
+  --container-max: 1200px;
+  --nav-height: 76px;
+
+  /* Transitions */
+  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
