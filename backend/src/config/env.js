@@ -12,7 +12,10 @@ const env = {
     process.env.JWT_SECRET ||
     'tie_club_dev_secret_change_before_production_deployment',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
-  uploadDir: path.resolve(
+  uploadDir: process.env.VERCEL
+  ? path.join('/tmp', 'tie-club-uploads')
+
+  : path.resolve(
     __dirname,
     '../../',
     process.env.UPLOAD_DIR || 'uploads'
