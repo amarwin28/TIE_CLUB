@@ -58,15 +58,16 @@ async function getDashboard(req, res, next) {
           [studentId, batch.collegeId, batch.academicYearId, batch.departmentId, batch.sectionId]
         ),
         db.query(
-          `SELECT e.id, e.title, e.category, e.event_date, e.venue, e.description,
+          `SELECT e.id, e.college_id, e.title, e.category, e.event_date, e.venue, e.description, e.registration_info,
                   ep.image_url AS poster_url, ep.title AS poster_title
            FROM events e
            LEFT JOIN LATERAL (
              SELECT image_url, title FROM event_posters WHERE event_id = e.id AND status = 'ACTIVE' ORDER BY id DESC LIMIT 1
            ) ep ON TRUE
-           WHERE e.status = 'PUBLISHED'
-           ORDER BY e.created_at DESC
-           LIMIT 4`
+           WHERE e.status = 'PUBLISHED' AND (e.college_id IS NULL OR e.college_id = $1)
+           ORDER BY (CASE WHEN e.college_id IS NULL THEN 0 ELSE 1 END), e.created_at DESC
+           LIMIT 4`,
+          [batch.collegeId]
         ),
         db.query(
           `SELECT rm.id, rm.remark_text, rm.created_at, t.full_name AS trainer_name, a.title AS assessment_title
@@ -287,6 +288,7 @@ async function getMyResults(req, res, next) {
 
 async function getEvents(req, res, next) {
   try {
+    const batch = req.user.studentBatch;
     const result = await db.query(
       `SELECT e.*, c.name AS college_name,
               ep.image_url AS poster_url, ep.title AS poster_title
@@ -295,8 +297,9 @@ async function getEvents(req, res, next) {
        LEFT JOIN LATERAL (
          SELECT image_url, title FROM event_posters WHERE event_id = e.id AND status = 'ACTIVE' ORDER BY id DESC LIMIT 1
        ) ep ON TRUE
-       WHERE e.status = 'PUBLISHED'
-       ORDER BY e.created_at DESC`
+       WHERE e.status = 'PUBLISHED' AND (e.college_id IS NULL OR e.college_id = $1)
+       ORDER BY (CASE WHEN e.college_id IS NULL THEN 0 ELSE 1 END), e.created_at DESC`,
+      [batch.collegeId]
     );
     res.json({ success: true, data: result.rows });
   } catch (err) {

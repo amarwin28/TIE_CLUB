@@ -5,6 +5,7 @@ const { requireRole } = require('../middleware/rbac');
 const { validate } = require('../middleware/validate');
 const { uploadPoster } = require('../middleware/upload');
 const admin = require('../controllers/adminController');
+const thinkathon = require('../controllers/thinkathonController');
 
 const router = express.Router();
 
@@ -87,5 +88,11 @@ router.patch('/assessments/:id/review', admin.reviewAssessment);
 router.get('/results', admin.listResults);
 router.get('/audit-logs', admin.listAuditLogs);
 router.get('/notifications', admin.listNotifications);
+
+// Thinkathon Registration Management (Admin Only)
+router.get('/thinkathon/overview', thinkathon.getAdminOverview);
+router.get('/thinkathon/registrations', thinkathon.listAdminRegistrations);
+router.get('/thinkathon/registrations/export', thinkathon.exportRegistrationsCsv);
+router.patch('/thinkathon/registrations/:id/status', thinkathon.updateRegistrationStatus);
 
 module.exports = router;

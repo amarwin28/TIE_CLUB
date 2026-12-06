@@ -255,6 +255,26 @@ async function devSeed() {
         });
       }
     }
+
+    // 9. National Event: THE INDIAN THINKATHON (college_id = NULL => visible to all colleges)
+    const existingThinkathon = await client.query(
+      "SELECT id FROM events WHERE title = 'THE INDIAN THINKATHON' LIMIT 1"
+    );
+    if (existingThinkathon.rowCount === 0) {
+      await client.query(
+        `INSERT INTO events (college_id, title, category, event_date, venue, description, registration_info, status, created_by)
+         VALUES (NULL, $1, $2, $3, $4, $5, $6, 'PUBLISHED', $7)`,
+        [
+          'THE INDIAN THINKATHON',
+          'National Competition',
+          '15–20 February 2027',
+          'Chennai',
+          "The Power to Think. The Courage to Do. Bringing India's brightest minds together to challenge limits, push their potential and take on opportunities that go beyond the classroom.",
+          'Format: In-person & Virtual • Prize Pool: ₹175,000',
+          adminUser.id,
+        ]
+      );
+    }
   });
 
   return summary;

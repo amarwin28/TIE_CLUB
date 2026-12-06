@@ -288,3 +288,27 @@ CREATE INDEX IF NOT EXISTS idx_assessments_batch ON assessments(college_id, acad
 CREATE INDEX IF NOT EXISTS idx_assessments_status ON assessments(approval_status);
 CREATE INDEX IF NOT EXISTS idx_results_student ON results(student_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at DESC);
+
+-- ============================================================================
+-- 20. thinkathon_registrations (THE INDIAN THINKATHON)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS thinkathon_registrations (
+  id SERIAL PRIMARY KEY,
+  full_name VARCHAR(150) NOT NULL,
+  institution VARCHAR(255) NOT NULL,
+  city VARCHAR(120) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  phone VARCHAR(30) NOT NULL,
+  participant_type VARCHAR(30) NOT NULL CHECK (participant_type IN ('Student', 'Faculty', 'Other')),
+  registration_reference VARCHAR(40) NOT NULL UNIQUE,
+  status VARCHAR(20) NOT NULL DEFAULT 'CONFIRMED' CHECK (status IN ('CONFIRMED', 'APPROVED', 'REJECTED')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_thinkathon_email_lower ON thinkathon_registrations (LOWER(email));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_thinkathon_phone ON thinkathon_registrations (phone);
+CREATE INDEX IF NOT EXISTS idx_thinkathon_city ON thinkathon_registrations (city);
+CREATE INDEX IF NOT EXISTS idx_thinkathon_type ON thinkathon_registrations (participant_type);
+CREATE INDEX IF NOT EXISTS idx_thinkathon_status ON thinkathon_registrations (status);
+CREATE INDEX IF NOT EXISTS idx_thinkathon_created_at ON thinkathon_registrations (created_at DESC);

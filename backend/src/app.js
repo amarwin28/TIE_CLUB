@@ -10,6 +10,7 @@ const authRoutes = require('./routes/authRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const trainerRoutes = require('./routes/trainerRoutes');
 const studentRoutes = require('./routes/studentRoutes');
+const thinkathonRoutes = require('./routes/thinkathonRoutes');
 
 const app = express();
 
@@ -49,6 +50,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/public', publicRoutes);
+app.use('/api/thinkathon', thinkathonRoutes);
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/trainer', trainerRoutes);
