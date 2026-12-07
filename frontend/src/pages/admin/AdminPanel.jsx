@@ -17,19 +17,27 @@ import {
   Settings,
   Trash2,
   Trophy,
+  Download,
+  Eye,
+  FileText,
+  Layers,
+  UserCheck,
 } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { Button, Badge, Card, Heading, Text } from '../../components/ui';
-import { apiRequest, resolveAssetUrl } from '../../services/api';
+import { apiRequest, downloadAuthFile, resolveAssetUrl } from '../../services/api';
 import { AdminThinkathonSection } from './AdminThinkathonSection';
+import { AdminBatchPortalSection } from './AdminBatchPortalSection';
 
 const ADMIN_NAV = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { key: 'add-college', label: 'Add College', icon: PlusCircle },
   { key: 'colleges', label: 'Colleges', icon: Building2 },
   { key: 'trainers', label: 'Trainers', icon: Users },
-  { key: 'students', label: 'Students', icon: GraduationCap },
+  { key: 'batches', label: 'Batches', icon: Layers },
   { key: 'assignments', label: 'Trainer Assignments', icon: GitBranch },
+  { key: 'students', label: 'Students', icon: GraduationCap },
+  { key: 'pending-students', label: 'Pending Approvals', icon: UserCheck },
   { key: 'events', label: 'Events', icon: Calendar },
   { key: 'posters', label: 'Posters', icon: Image },
   { key: 'assessments', label: 'Assessments', icon: ClipboardCheck },
@@ -63,7 +71,10 @@ export function AdminPanel() {
   const [collegeSearch, setCollegeSearch] = useState('');
   const [trainers, setTrainers] = useState([]);
   const [trainerSearch, setTrainerSearch] = useState('');
-  const [assignments, setAssignments] = useState([]);
+  const [selectedTrainerProfile, setSelectedTrainerProfile] = useState(null);
+  const [batchesList, setBatchesList] = useState([]);
+  const [selectedStudentProfile, setSelectedStudentProfile] = useState(null);
+  const [studentViewMode, setStudentViewMode] = useState('all'); // 'all' | 'trainer-batch'
 
   // Students (strict 10-per-page server pagination)
   const [studentsData, setStudentsData] = useState({
@@ -78,6 +89,7 @@ export function AdminPanel() {
     departmentId: '',
     sectionId: '',
     trainerId: '',
+    batchId: '',
   });
 
   const [events, setEvents] = useState([]);
@@ -115,13 +127,6 @@ export function AdminPanel() {
     departmentId: '',
     sectionId: '',
   });
-  const [assignForm, setAssignForm] = useState({
-    collegeId: '',
-    academicYearId: '',
-    departmentId: '',
-    sectionId: '',
-    trainerId: '',
-  });
   const [eventForm, setEventForm] = useState({
     collegeId: '',
     title: '',
@@ -155,6 +160,7 @@ export function AdminPanel() {
     if (studentFilters.departmentId) qs.set('departmentId', studentFilters.departmentId);
     if (studentFilters.sectionId) qs.set('sectionId', studentFilters.sectionId);
     if (studentFilters.trainerId) qs.set('trainerId', studentFilters.trainerId);
+    if (studentFilters.batchId) qs.set('batchId', studentFilters.batchId);
 
     const res = await apiRequest(`/admin/students?${qs.toString()}`);
     setStudentsData(res.data);
@@ -173,14 +179,11 @@ export function AdminPanel() {
         const res = await apiRequest(`/admin/trainers?search=${encodeURIComponent(trainerSearch)}`);
         setTrainers(res.data);
       } else if (tab === 'students') {
-        await Promise.all([loadStudents(), apiRequest('/admin/trainers').then((r) => setTrainers(r.data))]);
-      } else if (tab === 'assignments') {
-        const [aRes, tRes] = await Promise.all([
-          apiRequest('/admin/assignments'),
-          apiRequest('/admin/trainers'),
+        await Promise.all([
+          loadStudents(),
+          apiRequest('/admin/trainers').then((r) => setTrainers(r.data)),
+          apiRequest('/admin/batches').then((r) => setBatchesList(r.data)),
         ]);
-        setAssignments(aRes.data);
-        setTrainers(tRes.data);
       } else if (tab === 'events') {
         const res = await apiRequest('/admin/events');
         setEvents(res.data);
@@ -286,18 +289,6 @@ export function AdminPanel() {
       const res = await apiRequest(`/admin/students/${id}`, { method: 'DELETE' });
       setNotice(res.message);
       await loadStudents();
-    } catch (err) {
-      setError(err.message);
-    }
-  };
-
-  const handleCreateAssignment = async (e) => {
-    e.preventDefault();
-    setError('');
-    try {
-      await apiRequest('/admin/assignments', { method: 'POST', body: assignForm });
-      setNotice('Trainer batch assignment saved.');
-      await loadTab();
     } catch (err) {
       setError(err.message);
     }
@@ -501,9 +492,14 @@ export function AdminPanel() {
           </div>
 
           <div className="dash__panel">
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
               <Heading level="md">Trainers Directory</Heading>
-              <input className="dash__input" placeholder="Search trainers..." value={trainerSearch} onChange={(e) => setTrainerSearch(e.target.value)} />
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <input className="dash__input" placeholder="Search trainers..." value={trainerSearch} onChange={(e) => setTrainerSearch(e.target.value)} />
+                <Button size="sm" variant="primary" onClick={() => downloadAuthFile('/admin/trainers/export/xlsx', 'tie-club-trainers-assignments.xlsx').catch((e) => setError(e.message))}>
+                  <Download size={14} /> Export Excel
+                </Button>
+              </div>
             </div>
             <div className="table-wrapper">
               <table className="data-table">
@@ -519,7 +515,22 @@ export function AdminPanel() {
                       <td>{t.expertise}</td>
                       <td>{t.assignment_count}</td>
                       <td><Badge variant="orange">{t.status}</Badge></td>
-                      <td>
+                      <td style={{ display: 'flex', gap: '0.3rem' }}>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          title="View Trainer Profile"
+                          onClick={async () => {
+                            try {
+                              const r = await apiRequest(`/admin/trainers/${t.id}/profile`);
+                              setSelectedTrainerProfile(r.data);
+                            } catch (e) {
+                              setError(e.message);
+                            }
+                          }}
+                        >
+                          <Eye size={15} />
+                        </button>
                         <button type="button" className="btn btn--ghost btn--sm" onClick={() => handleDeleteTrainer(t.id, t.full_name)}>
                           <Trash2 size={15} />
                         </button>
@@ -530,6 +541,35 @@ export function AdminPanel() {
               </table>
             </div>
           </div>
+
+          {selectedTrainerProfile && (
+            <div className="dash__panel" style={{ borderColor: 'var(--color-orange)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                <Heading level="md">{selectedTrainerProfile.trainer.full_name} — Trainer Profile</Heading>
+                <Button size="sm" variant="outline-light" onClick={() => setSelectedTrainerProfile(null)}>Close</Button>
+              </div>
+              <Text tone="muted-light" style={{ marginBottom: '1rem', fontSize: '0.9rem' }}>
+                {selectedTrainerProfile.trainer.designation} • {selectedTrainerProfile.trainer.expertise} • {selectedTrainerProfile.trainer.email} • {selectedTrainerProfile.trainer.phone || 'No phone'}
+              </Text>
+              <Heading level="sm" style={{ marginBottom: '0.5rem' }}>Assigned Batches ({selectedTrainerProfile.batches.length})</Heading>
+              <div className="table-wrapper" style={{ marginBottom: '1rem' }}>
+                <table className="data-table">
+                  <thead><tr><th>Batch</th><th>College</th><th>Dept / Year / Sec</th><th>Students</th></tr></thead>
+                  <tbody>
+                    {selectedTrainerProfile.batches.map((b) => (
+                      <tr key={b.assignment_id}>
+                        <td><strong>{b.batch_name}</strong> ({b.batch_code})</td>
+                        <td>{b.college_name}</td>
+                        <td>{b.department_code} • {b.academic_year_label} • Sec {b.section_label}</td>
+                        <td>{b.student_count}</td>
+                      </tr>
+                    ))}
+                    {selectedTrainerProfile.batches.length === 0 && <tr><td colSpan={4}>No active batch assignments.</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </>
       )}
 
@@ -563,39 +603,80 @@ export function AdminPanel() {
           </div>
 
           <div className="dash__panel">
-            <Heading level="md" style={{ marginBottom: '0.75rem' }}>
-              Students Management ({studentsData.pagination.total} total)
-            </Heading>
+            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.85rem' }}>
+              <Heading level="md">
+                Students Management ({studentsData.pagination.total} total)
+              </Heading>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <Button size="sm" variant={studentViewMode === 'all' ? 'primary' : 'outline-light'} onClick={() => setStudentViewMode('all')}>
+                  All Students
+                </Button>
+                <Button size="sm" variant={studentViewMode === 'trainer-batch' ? 'primary' : 'outline-light'} onClick={() => setStudentViewMode('trainer-batch')}>
+                  By Trainer &amp; Batch
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    const qs = new URLSearchParams();
+                    if (studentFilters.search) qs.set('search', studentFilters.search);
+                    if (studentFilters.collegeId) qs.set('collegeId', studentFilters.collegeId);
+                    if (studentFilters.academicYearId) qs.set('academicYearId', studentFilters.academicYearId);
+                    if (studentFilters.departmentId) qs.set('departmentId', studentFilters.departmentId);
+                    if (studentFilters.sectionId) qs.set('sectionId', studentFilters.sectionId);
+                    if (studentFilters.trainerId) qs.set('trainerId', studentFilters.trainerId);
+                    if (studentFilters.batchId) qs.set('batchId', studentFilters.batchId);
+                    downloadAuthFile(`/admin/students/export/xlsx?${qs.toString()}`, 'tie-club-students.xlsx').catch((e) => setError(e.message));
+                  }}
+                >
+                  <Download size={14} /> Export Excel (.xlsx)
+                </Button>
+              </div>
+            </div>
 
             <div className="dash__filters">
               <input
                 className="dash__input"
-                placeholder="Search name or ID..."
+                placeholder="Search name, reg no, or email..."
                 value={studentFilters.search}
                 onChange={(e) => setStudentFilters({ ...studentFilters, page: 1, search: e.target.value })}
               />
-              <select className="dash__select" value={studentFilters.collegeId} onChange={(e) => setStudentFilters({ ...studentFilters, page: 1, collegeId: e.target.value })}>
-                <option value="">All Colleges</option>
-                {academic.colleges.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-              <select className="dash__select" value={studentFilters.academicYearId} onChange={(e) => setStudentFilters({ ...studentFilters, page: 1, academicYearId: e.target.value })}>
-                <option value="">All Years</option>
-                {academic.academicYears.map((y) => <option key={y.id} value={y.id}>{y.label}</option>)}
-              </select>
-              <select className="dash__select" value={studentFilters.departmentId} onChange={(e) => setStudentFilters({ ...studentFilters, page: 1, departmentId: e.target.value })}>
-                <option value="">All Departments</option>
-                {academic.departments.map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}
-              </select>
-              <select className="dash__select" value={studentFilters.trainerId} onChange={(e) => setStudentFilters({ ...studentFilters, page: 1, trainerId: e.target.value })}>
-                <option value="">All Trainers</option>
+              {studentViewMode === 'all' && (
+                <>
+                  <select className="dash__select" value={studentFilters.collegeId} onChange={(e) => setStudentFilters({ ...studentFilters, page: 1, collegeId: e.target.value })}>
+                    <option value="">All Colleges</option>
+                    {academic.colleges.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                  <select className="dash__select" value={studentFilters.academicYearId} onChange={(e) => setStudentFilters({ ...studentFilters, page: 1, academicYearId: e.target.value })}>
+                    <option value="">All Years</option>
+                    {academic.academicYears.map((y) => <option key={y.id} value={y.id}>{y.label}</option>)}
+                  </select>
+                  <select className="dash__select" value={studentFilters.departmentId} onChange={(e) => setStudentFilters({ ...studentFilters, page: 1, departmentId: e.target.value })}>
+                    <option value="">All Departments</option>
+                    {academic.departments.map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}
+                  </select>
+                  <select className="dash__select" value={studentFilters.sectionId} onChange={(e) => setStudentFilters({ ...studentFilters, page: 1, sectionId: e.target.value })}>
+                    <option value="">All Sections</option>
+                    {academic.sections.map((s) => <option key={s.id} value={s.id}>Sec {s.label}</option>)}
+                  </select>
+                </>
+              )}
+              <select className="dash__select" value={studentFilters.trainerId} onChange={(e) => setStudentFilters({ ...studentFilters, page: 1, trainerId: e.target.value, batchId: '' })}>
+                <option value="">{studentViewMode === 'trainer-batch' ? '1. Select Trainer' : 'All Trainers'}</option>
                 {trainers.map((t) => <option key={t.id} value={t.id}>{t.full_name}</option>)}
+              </select>
+              <select className="dash__select" value={studentFilters.batchId} onChange={(e) => setStudentFilters({ ...studentFilters, page: 1, batchId: e.target.value })}>
+                <option value="">{studentViewMode === 'trainer-batch' ? '2. Select Batch' : 'All Batches'}</option>
+                {batchesList
+                  .filter((b) => !studentFilters.trainerId || (b.trainers || []).some((t) => String(t.trainer_id) === String(studentFilters.trainerId)))
+                  .map((b) => <option key={b.id} value={b.id}>{b.batch_name} ({b.batch_code})</option>)}
               </select>
             </div>
 
             <div className="table-wrapper">
               <table className="data-table">
                 <thead>
-                  <tr><th>ID</th><th>Name</th><th>College</th><th>Batch</th><th>Assigned Trainer</th><th>Status</th><th>Action</th></tr>
+                  <tr><th>ID</th><th>Name</th><th>College</th><th>Section &amp; Batch</th><th>Trainer</th><th>Status</th><th>Actions</th></tr>
                 </thead>
                 <tbody>
                   {studentsData.items.map((st) => (
@@ -603,10 +684,33 @@ export function AdminPanel() {
                       <td><strong>{st.student_code}</strong></td>
                       <td>{st.full_name}</td>
                       <td>{st.college_name}</td>
-                      <td>{st.academic_year_label} • {st.department_code} • Sec {st.section_label}</td>
+                      <td>{st.academic_year_label} • {st.department_code}-{st.section_label} ({st.batch_name || '-'})</td>
                       <td>{st.trainer_name || 'Unassigned'}</td>
                       <td><Badge variant="orange">{st.account_status}</Badge></td>
-                      <td>
+                      <td style={{ display: 'flex', gap: '0.25rem' }}>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          title="View Profile"
+                          onClick={async () => {
+                            try {
+                              const r = await apiRequest(`/admin/students/${st.id}/profile`);
+                              setSelectedStudentProfile(r.data);
+                            } catch (e) {
+                              setError(e.message);
+                            }
+                          }}
+                        >
+                          <Eye size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          title="Download PDF"
+                          onClick={() => downloadAuthFile(`/admin/students/${st.id}/pdf`, `student-${st.student_code}.pdf`).catch((e) => setError(e.message))}
+                        >
+                          <FileText size={15} />
+                        </button>
                         <button type="button" className="btn btn--ghost btn--sm" onClick={() => handleDeleteStudent(st.id, st.full_name)}>
                           <Trash2 size={15} />
                         </button>
@@ -654,65 +758,33 @@ export function AdminPanel() {
               </div>
             </div>
           </div>
+
+          {selectedStudentProfile && (
+            <div className="dash__panel" style={{ borderColor: 'var(--color-orange)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                <Heading level="md">{selectedStudentProfile.student.full_name} ({selectedStudentProfile.student.student_code})</Heading>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <Button size="sm" variant="primary" onClick={() => downloadAuthFile(`/admin/students/${selectedStudentProfile.student.id}/pdf`, `student-${selectedStudentProfile.student.student_code}.pdf`).catch((e) => setError(e.message))}>
+                    <FileText size={14} /> Download PDF
+                  </Button>
+                  <Button size="sm" variant="outline-light" onClick={() => setSelectedStudentProfile(null)}>Close</Button>
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.5rem', fontSize: '0.9rem' }}>
+                <div><strong>Email:</strong> {selectedStudentProfile.student.email}</div>
+                <div><strong>Phone:</strong> {selectedStudentProfile.student.phone || '-'}</div>
+                <div><strong>College:</strong> {selectedStudentProfile.student.college_name}</div>
+                <div><strong>Dept / Year / Sec:</strong> {selectedStudentProfile.student.department_code} • {selectedStudentProfile.student.academic_year_label} • Sec {selectedStudentProfile.student.section_label}</div>
+                <div><strong>Batches:</strong> {selectedStudentProfile.student.batch_name}</div>
+                <div><strong>Trainer:</strong> {selectedStudentProfile.student.trainer_name || 'Unassigned'}</div>
+              </div>
+            </div>
+          )}
         </>
       )}
 
-      {tab === 'assignments' && (
-        <>
-          <div className="dash__panel">
-            <Heading level="sm" style={{ marginBottom: '0.75rem' }}>
-              Assign Trainer (College → Year → Department → Section → Trainer)
-            </Heading>
-            <form onSubmit={handleCreateAssignment} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '0.65rem' }}>
-              <select className="dash__select" value={assignForm.collegeId} onChange={(e) => setAssignForm({ ...assignForm, collegeId: e.target.value })} required>
-                <option value="">College</option>
-                {academic.colleges.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-              <select className="dash__select" value={assignForm.academicYearId} onChange={(e) => setAssignForm({ ...assignForm, academicYearId: e.target.value })} required>
-                <option value="">Year</option>
-                {academic.academicYears.map((y) => <option key={y.id} value={y.id}>{y.label}</option>)}
-              </select>
-              <select className="dash__select" value={assignForm.departmentId} onChange={(e) => setAssignForm({ ...assignForm, departmentId: e.target.value })} required>
-                <option value="">Department</option>
-                {academic.departments.map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}
-              </select>
-              <select className="dash__select" value={assignForm.sectionId} onChange={(e) => setAssignForm({ ...assignForm, sectionId: e.target.value })} required>
-                <option value="">Section</option>
-                {academic.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-              </select>
-              <select className="dash__select" value={assignForm.trainerId} onChange={(e) => setAssignForm({ ...assignForm, trainerId: e.target.value })} required>
-                <option value="">Trainer</option>
-                {trainers.map((t) => <option key={t.id} value={t.id}>{t.full_name}</option>)}
-              </select>
-              <Button type="submit" variant="primary" size="sm">Assign</Button>
-            </form>
-          </div>
-
-          <div className="dash__panel">
-            <Heading level="md" style={{ marginBottom: '1rem' }}>Active Batch Assignments</Heading>
-            <div className="table-wrapper">
-              <table className="data-table">
-                <thead><tr><th>College</th><th>Year</th><th>Dept</th><th>Section</th><th>Trainer</th><th>Action</th></tr></thead>
-                <tbody>
-                  {assignments.map((a) => (
-                    <tr key={a.id}>
-                      <td>{a.college_name}</td>
-                      <td>{a.academic_year_label}</td>
-                      <td>{a.department_code}</td>
-                      <td>{a.section_label}</td>
-                      <td><strong>{a.trainer_name}</strong></td>
-                      <td>
-                        <button type="button" className="btn btn--ghost btn--sm" onClick={async () => { await apiRequest(`/admin/assignments/${a.id}`, { method: 'DELETE' }); await loadTab(); }}>
-                          <Trash2 size={15} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </>
+      {(tab === 'batches' || tab === 'assignments' || tab === 'pending-students') && (
+        <AdminBatchPortalSection mode={tab} academic={academic} />
       )}
 
       {tab === 'events' && (

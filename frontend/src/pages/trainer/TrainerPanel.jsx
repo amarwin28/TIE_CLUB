@@ -10,14 +10,21 @@ import {
   BarChart3,
   MessageSquare,
   User,
+  Layers,
+  Bell,
+  UserCheck,
 } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { Button, Badge, Card, Heading, Text } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../services/api';
+import { TrainerBatchSection } from './TrainerBatchSection';
 
 const TRAINER_NAV = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { key: 'batches', label: 'My Batches', icon: Layers },
+  { key: 'pending-submissions', label: 'Pending Submissions', icon: UserCheck },
+  { key: 'notifications', label: 'Notifications', icon: Bell },
   { key: 'assignments', label: 'My Assignments', icon: GitBranch },
   { key: 'students', label: 'My Students', icon: GraduationCap },
   { key: 'events', label: 'Events', icon: Calendar },
@@ -32,6 +39,8 @@ const TRAINER_NAV = [
 export function TrainerPanel() {
   const { user } = useAuth();
   const [tab, setTab] = useState('dashboard');
+  const [selectedBatchId, setSelectedBatchId] = useState(null);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -93,6 +102,12 @@ export function TrainerPanel() {
   useEffect(() => {
     loadTab();
   }, [loadTab]);
+
+  useEffect(() => {
+    apiRequest('/trainer/notifications')
+      .then((res) => setUnreadCount(res.data?.unreadCount || 0))
+      .catch(() => {});
+  }, [tab]);
 
   const handleCreateAssessment = async (e) => {
     e.preventDefault();
@@ -178,7 +193,14 @@ export function TrainerPanel() {
         setNotice('');
         setError('');
       }}
-      headerRight={<Badge variant="solid-orange">TRAINER</Badge>}
+      headerRight={
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <Button size="sm" variant={unreadCount > 0 ? 'primary' : 'outline-light'} onClick={() => setTab('notifications')}>
+            <Bell size={14} /> Notifications ({unreadCount})
+          </Button>
+          <Badge variant="solid-orange">TRAINER</Badge>
+        </div>
+      }
     >
       {error && <div className="dash__panel" style={{ borderColor: 'var(--color-deep-orange)' }}>{error}</div>}
       {notice && <div className="dash__panel" style={{ borderColor: 'var(--color-orange)' }}>{notice}</div>}
@@ -394,6 +416,18 @@ export function TrainerPanel() {
           <Text><strong>Designation:</strong> {user?.profile?.designation}</Text>
           <Text><strong>Expertise:</strong> {user?.profile?.expertise}</Text>
         </div>
+      )}
+
+      {(tab === 'batches' || tab === 'pending-submissions' || tab === 'notifications') && (
+        <TrainerBatchSection
+          mode={tab}
+          selectedBatchId={selectedBatchId}
+          onSelectBatch={(bId, switchToBatches) => {
+            setSelectedBatchId(bId);
+            if (switchToBatches) setTab('batches');
+          }}
+          onNotificationsChanged={setUnreadCount}
+        />
       )}
     </DashboardLayout>
   );
