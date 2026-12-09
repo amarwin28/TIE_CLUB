@@ -11,7 +11,7 @@ export function PublicEventsSection() {
         <SectionHeader
           eyebrow="Upcoming Events"
           title="Events, Posters & Schedules"
-          description="Explore TIE CLUB's flagship national-level competition."
+          description="Explore TIE's flagship national-level competition."
         />
 
         <Card

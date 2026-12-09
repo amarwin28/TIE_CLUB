@@ -1,15 +1,9 @@
-import { useState } from 'react';
 import {
   ArrowRight,
   LogIn,
   Award,
-  Users,
   BookOpen,
-  Mail,
-  Phone,
   CheckCircle2,
-  Send,
-  Globe,
 } from 'lucide-react';
 import {
   Button,
@@ -20,6 +14,9 @@ import {
   Text,
 } from '../../components/ui';
 import { PublicEventsSection } from '../../components/sections/PublicEventsSection';
+import { ContactSection } from '../../components/sections/ContactSection';
+import { ThinkathonPage } from './ThinkathonPage';
+import { THINKATHON_LAUNCH_MODE } from '../../config/launchConfig';
 import {
   HERO_STATS,
   ABOUT_ITEMS,
@@ -30,12 +27,9 @@ import {
 import './HomePage.css';
 
 export function HomePage() {
-  const [contactNotice, setContactNotice] = useState(false);
-
-  const handleContactSubmit = (e) => {
-    e.preventDefault();
-    setContactNotice(true);
-  };
+  if (THINKATHON_LAUNCH_MODE) {
+    return <ThinkathonPage />;
+  }
 
   return (
     <>
@@ -47,7 +41,7 @@ export function HomePage() {
             <span className="hero__kicker">Learn • Communicate • Grow</span>
 
             <h1 className="hero__title">
-              TIE <span className="hero__highlight">CLUB.</span>
+              TIE<span className="hero__highlight">.</span>
             </h1>
 
             <p className="hero__tagline">Empowering Skills. Building Futures.</p>
@@ -99,20 +93,20 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 2. Upcoming Events (THE INDIAN THINKATHON Only) */}
+      {/* 2. Upcoming Events */}
       <PublicEventsSection />
 
-      {/* 3. About TIE Club */}
+      {/* 3. About LEARNEN */}
       <section className="section section--dusty" id="about">
         <div className="container about-grid">
           <div>
             <SectionHeader
-              eyebrow="About TIE Club"
+              eyebrow="About TIE"
               title="Structured Skill Development Across Colleges"
-              description="TIE CLUB delivers English communication training, soft skills, personality development, offline workshops, and online assessments—organized cleanly from central administration to individual student batches."
+              description="TIE delivers English communication training, soft skills, personality development, offline workshops, and online assessments—organized cleanly from central administration to individual student batches."
             />
             <Button to="/signin" variant="primary" size="md">
-              Access TIE CLUB Portal
+              Access TIE Portal
               <ArrowRight size={16} />
             </Button>
           </div>
@@ -274,138 +268,7 @@ export function HomePage() {
       </section>
 
       {/* 7. Contact Section */}
-      <section className="section section--dusty" id="contact">
-        <div className="container contact-grid">
-          <div>
-            <SectionHeader
-              eyebrow="Contact"
-              title="Get in Touch with TIE CLUB"
-              description="Reach out for college partnerships, training schedules, or student onboarding inquiries."
-            />
-
-            <div className="contact-info-list">
-              <div className="contact-info-item">
-                <Users
-                  size={20}
-                  style={{ color: 'var(--color-deep-orange)', flexShrink: 0, marginTop: '2px' }}
-                />
-                <div>
-                  <strong>Default Campus Partner</strong>
-                  <Text tone="muted-light" style={{ fontSize: '0.925rem' }}>
-                    Dhaanish Chennai College of Engineering
-                  </Text>
-                </div>
-              </div>
-              <div className="contact-info-item">
-                <Mail
-                  size={20}
-                  style={{ color: 'var(--color-deep-orange)', flexShrink: 0, marginTop: '2px' }}
-                />
-                <div>
-                  <strong>Email</strong>
-                  <Text tone="muted-light" style={{ fontSize: '0.925rem' }}>
-                    contact@tieclub.edu
-                  </Text>
-                </div>
-              </div>
-              <div className="contact-info-item">
-                <Phone
-                  size={20}
-                  style={{ color: 'var(--color-deep-orange)', flexShrink: 0, marginTop: '2px' }}
-                />
-                <div>
-                  <strong>Phone</strong>
-                  <Text tone="muted-light" style={{ fontSize: '0.925rem' }}>
-                    +91 44 2715 6000
-                  </Text>
-                </div>
-              </div>
-            </div>
-
-            <div className="social-links" aria-label="Social Links">
-              <a href="#contact" className="social-pill">
-                <Globe size={14} /> LinkedIn
-              </a>
-              <a href="#contact" className="social-pill">
-                <Globe size={14} /> Instagram
-              </a>
-              <a href="#contact" className="social-pill">
-                <Globe size={14} /> YouTube
-              </a>
-            </div>
-          </div>
-
-          <Card variant="ivory">
-            <Heading level="md" style={{ marginBottom: '0.5rem' }}>
-              Send a Message
-            </Heading>
-            <Text tone="muted-light" style={{ fontSize: '0.9rem', marginBottom: '1.25rem' }}>
-              Backend inquiry persistence will be connected in Phase 2.
-            </Text>
-
-            <form className="contact-form" onSubmit={handleContactSubmit}>
-              <div className="form-field">
-                <label className="form-label" htmlFor="contact-name">
-                  Full Name
-                </label>
-                <input
-                  id="contact-name"
-                  type="text"
-                  className="form-input"
-                  placeholder="Enter your name"
-                  required
-                />
-              </div>
-              <div className="form-field">
-                <label className="form-label" htmlFor="contact-email">
-                  Email Address
-                </label>
-                <input
-                  id="contact-email"
-                  type="email"
-                  className="form-input"
-                  placeholder="you@college.edu"
-                  required
-                />
-              </div>
-              <div className="form-field">
-                <label className="form-label" htmlFor="contact-message">
-                  Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  rows={4}
-                  className="form-textarea"
-                  placeholder="How can we help?"
-                  required
-                />
-              </div>
-
-              {contactNotice && (
-                <div
-                  role="status"
-                  style={{
-                    padding: '0.75rem 1rem',
-                    borderRadius: 'var(--radius-md)',
-                    backgroundColor: 'rgba(244, 119, 50, 0.14)',
-                    border: '1px solid var(--color-orange)',
-                    fontSize: '0.875rem',
-                    color: 'var(--color-dark-graphite)',
-                  }}
-                >
-                  Contact form UI validated. Live submission will be enabled in
-                  Phase 2 with the Express + PostgreSQL backend.
-                </div>
-              )}
-
-              <Button type="submit" variant="primary" size="md">
-                <Send size={16} />
-                Send Message
-              </Button>
-            </form>
-          </Card>
-        </div>
-      </section>
+      <ContactSection />
     </>
   );
 }

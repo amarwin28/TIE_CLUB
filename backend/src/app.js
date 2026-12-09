@@ -44,7 +44,7 @@ const authLimiter = rateLimit({
 app.get('/api/health', (_req, res) => {
   res.json({
     success: true,
-    service: 'TIE CLUB Training Management Platform API',
+    service: 'TIE Training Management Platform API',
     status: 'OK',
   });
 });
