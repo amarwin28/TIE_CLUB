@@ -44,7 +44,7 @@ export function DashboardLayout({
       <aside className={`dash__sidebar ${sidebarOpen ? 'dash__sidebar--open' : ''}`}>
         <div className="dash__brand">
           <span className="navbar__wordmark">
-            TIE <span className="navbar__wordmark-accent">CLUB.</span>
+            TIE<span className="navbar__wordmark-accent">.</span>
           </span>
           <button
             type="button"

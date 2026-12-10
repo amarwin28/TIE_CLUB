@@ -228,7 +228,7 @@ export function StudentPanel() {
       subtitle={
         dashboard?.student
           ? `${dashboard.student.college_name} • ${dashboard.student.academic_year_label} • ${dashboard.student.department_code} Sec ${dashboard.student.section_label}`
-          : 'TIE CLUB Student Workspace'
+          : 'TIE Student Workspace'
       }
       navItems={STUDENT_NAV}
       activeKey={tab}
@@ -433,7 +433,7 @@ export function StudentPanel() {
 
       {tab === 'events' && (
         <div className="dash__panel">
-          <Heading level="md" style={{ marginBottom: '1rem' }}>Upcoming TIE CLUB Events</Heading>
+          <Heading level="md" style={{ marginBottom: '1rem' }}>Upcoming TIE Events</Heading>
           <div className="grid-2">
             {events.map((ev) => (
               <StudentEventCard key={ev.id} ev={ev} />

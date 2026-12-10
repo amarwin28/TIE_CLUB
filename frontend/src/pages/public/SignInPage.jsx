@@ -161,7 +161,7 @@ export function SignInPage() {
       <div className="container" style={{ maxWidth: '540px' }}>
         <Card variant="ivory" style={{ padding: '2rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-            <Badge variant="orange">TIE CLUB Portal</Badge>
+            <Badge variant="orange">TIE Portal</Badge>
             <ShieldCheck size={20} style={{ color: 'var(--color-orange)' }} />
           </div>
 
@@ -259,7 +259,7 @@ export function SignInPage() {
                   className="form-input"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@tieclub.edu"
+                  placeholder="name@tieglobal.in"
                   required
                 />
               </div>

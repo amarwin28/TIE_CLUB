@@ -2,8 +2,18 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, LogIn } from 'lucide-react';
 import { Button } from '../ui';
+import { THINKATHON_LAUNCH_MODE } from '../../config/launchConfig';
 
-const NAV_LINKS = [
+const LAUNCH_NAV_LINKS = [
+  { label: 'Home', href: '/' , isRoute: true },
+  { label: 'Thinkathon', href: '/thinkathon', isRoute: true },
+  { label: 'About', href: '/#about-thinkathon' },
+  { label: 'Categories', href: '/#categories' },
+  { label: 'Q&A', href: '/#faq' },
+  { label: 'Contact', href: '/#contact' },
+];
+
+const STANDARD_NAV_LINKS = [
   { label: 'Home', href: '/#top' },
   { label: 'Thinkathon', href: '/thinkathon', isRoute: true },
   { label: 'About', href: '/#about' },
@@ -17,6 +27,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const navLinks = THINKATHON_LAUNCH_MODE ? LAUNCH_NAV_LINKS : STANDARD_NAV_LINKS;
 
   const handleNavClick = () => {
     setMobileOpen(false);
@@ -29,15 +40,15 @@ export function Navbar() {
           to="/"
           className="navbar__brand"
           onClick={handleNavClick}
-          aria-label="TIE CLUB Home"
+          aria-label="TIE Home"
         >
           <span className="navbar__wordmark">
-            TIE <span className="navbar__wordmark-accent">CLUB.</span>
+            TIE<span className="navbar__wordmark-accent">.</span>
           </span>
         </Link>
 
         <nav className="navbar__links" aria-label="Primary Navigation">
-          {NAV_LINKS.map((item) =>
+          {navLinks.map((item) =>
             !item.isRoute && location.pathname === '/' ? (
               <a
                 key={item.label}
@@ -75,7 +86,7 @@ export function Navbar() {
       {mobileOpen && (
         <div className="navbar__mobile-drawer">
           <nav className="navbar__mobile-links" aria-label="Mobile Navigation">
-            {NAV_LINKS.map((item) =>
+            {navLinks.map((item) =>
               !item.isRoute && location.pathname === '/' ? (
                 <a
                   key={item.label}

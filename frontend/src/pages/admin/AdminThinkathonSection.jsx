@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Download, Eye, Check, X } from 'lucide-react';
 import { Button, Badge, Card, Heading, Text } from '../../components/ui';
-import { apiRequest, getToken } from '../../services/api';
+import { apiRequest, downloadAuthFile, getToken } from '../../services/api';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -177,10 +177,27 @@ export function AdminThinkathonSection({ mode }) {
                 THE INDIAN THINKATHON — 15–20 February 2027 • Chennai
               </Text>
             </div>
-            <Button variant="primary" size="sm" onClick={handleExportCsv}>
-              <Download size={15} />
-              Export CSV
-            </Button>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <Button variant="primary" size="sm" onClick={async () => {
+                try {
+                  const qs = new URLSearchParams();
+                  if (filters.search) qs.set('search', filters.search);
+                  if (filters.city) qs.set('city', filters.city);
+                  if (filters.participantType) qs.set('participantType', filters.participantType);
+                  if (filters.status) qs.set('status', filters.status);
+                  await downloadAuthFile(`/admin/thinkathon/registrations/export/xlsx?${qs.toString()}`, 'event-registrations.xlsx');
+                } catch (err) {
+                  setError(err.message);
+                }
+              }}>
+                <Download size={15} />
+                Export Excel (.xlsx)
+              </Button>
+              <Button variant="secondary" size="sm" onClick={handleExportCsv}>
+                <Download size={15} />
+                Export CSV
+              </Button>
+            </div>
           </div>
 
           <div className="dash__filters">

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { MapPin, Mail, Phone } from 'lucide-react';
+import { THINKATHON_LAUNCH_MODE } from '../../config/launchConfig';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -11,7 +12,7 @@ export function Footer() {
           <div>
             <div style={{ marginBottom: '0.75rem' }}>
               <span className="navbar__wordmark">
-                TIE <span className="navbar__wordmark-accent">CLUB.</span>
+                TIE<span className="navbar__wordmark-accent">.</span>
               </span>
               <div
                 style={{
@@ -35,33 +36,42 @@ export function Footer() {
             <h3 className="footer__heading">Navigation</h3>
             <ul className="footer__list">
               <li>
-                <a href="/#top" className="footer__link">
+                <Link to="/" className="footer__link">
                   Home
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/#about" className="footer__link">
-                  About TIE Club
-                </a>
+                <Link to="/thinkathon" className="footer__link">
+                  The Indian Thinkathon
+                </Link>
               </li>
               <li>
-                <a href="/#events" className="footer__link">
-                  Upcoming Events
-                </a>
+                <Link to="/thinkathon/register" className="footer__link">
+                  Thinkathon Registration
+                </Link>
               </li>
+              {!THINKATHON_LAUNCH_MODE && (
+                <>
+                  <li>
+                    <a href="/#about" className="footer__link">
+                      About TIE
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/#trainers" className="footer__link">
+                      Trainers
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/#programs" className="footer__link">
+                      Programs
+                    </a>
+                  </li>
+                </>
+              )}
               <li>
-                <a href="/#trainers" className="footer__link">
-                  Trainers
-                </a>
-              </li>
-              <li>
-                <a href="/#programs" className="footer__link">
-                  Programs
-                </a>
-              </li>
-              <li>
-                <a href="/#gallery" className="footer__link">
-                  Gallery
+                <a href="/#contact" className="footer__link">
+                  Contact
                 </a>
               </li>
             </ul>
@@ -94,21 +104,21 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="footer__heading">Campus Partner</h3>
+            <h3 className="footer__heading">Headquarters</h3>
             <ul className="footer__list">
               <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
                 <MapPin size={16} style={{ color: 'var(--color-orange)', flexShrink: 0, marginTop: '3px' }} />
-                <span>Dhaanish Chennai College of Engineering, Chennai</span>
+                <span>Guindy, Tamil Nadu</span>
               </li>
               <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                 <Mail size={16} style={{ color: 'var(--color-orange)', flexShrink: 0 }} />
-                <a href="mailto:contact@tieclub.edu" className="footer__link">
-                  contact@tieclub.edu
+                <a href="mailto:contact@tieglobal.in" className="footer__link">
+                  contact@tieglobal.in
                 </a>
               </li>
               <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                 <Phone size={16} style={{ color: 'var(--color-orange)', flexShrink: 0 }} />
-                <span>+91 44 2715 6000</span>
+                <span>8939333371</span>
               </li>
             </ul>
           </div>
@@ -116,9 +126,10 @@ export function Footer() {
 
         <div className="footer__bottom">
           <span>
-            &copy; {CURRENT_YEAR} TIE CLUB. All rights reserved.
+            &copy; {CURRENT_YEAR} TIE. All rights reserved.
           </span>
-          <span>Default Partner: Dhaanish Chennai College of Engineering</span>
+          <span>TIE - A platform initiated by Lernen</span>
+          <span>THE INDIAN THINKATHON • Chennai</span>
         </div>
       </div>
     </footer>

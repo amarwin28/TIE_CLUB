@@ -11,16 +11,22 @@ describe('Development Dummy Data Seed & 3-Role Auth Verification', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     env.nodeEnv = 'development';
+    env.databaseUrl = 'postgresql://postgres:localtest@localhost:5432/tie_club';
   });
 
-  it('refuses to run devSeed when NODE_ENV is production', async () => {
+  it('refuses to run devSeed when NODE_ENV is production or DATABASE_URL is non-local/Neon', async () => {
     env.nodeEnv = 'production';
     await expect(devSeed()).rejects.toThrow(/production/i);
+
+    env.nodeEnv = 'development';
+    env.databaseUrl = 'postgresql://user:pass@ep-cool-pooler.neon.tech/neondb';
+    await expect(devSeed()).rejects.toThrow(/non-local/i);
   });
 
   it('hashes all passwords with bcryptjs, creates exact records, and is idempotent', async () => {
     const insertedUsers = [];
     const insertedStudents = [];
+    const insertedBatches = [];
     const insertedAssignments = [];
 
     const mockClient = {
@@ -29,7 +35,7 @@ describe('Development Dummy Data Seed & 3-Role Auth Verification', () => {
           return { rowCount: 0, rows: [] };
         }
         if (sql.startsWith('INSERT INTO colleges')) {
-          return { rowCount: 1, rows: [{ id: 1, name: params[0], code: params[1] }] };
+          return { rowCount: 1, rows: [{ id: params[1] === 'DCCE001' ? 1 : 2, name: params[0], code: params[1] }] };
         }
         if (sql.includes('FROM academic_years WHERE label')) {
           return { rowCount: 0, rows: [] };
@@ -44,7 +50,7 @@ describe('Development Dummy Data Seed & 3-Role Auth Verification', () => {
           return { rowCount: 0, rows: [] };
         }
         if (sql.startsWith('INSERT INTO departments')) {
-          return { rowCount: 1, rows: [{ id: 1, name: params[1], code: params[2] }] };
+          return { rowCount: 1, rows: [{ id: params[0] === 1 ? 1 : 2, name: params[1], code: params[2] }] };
         }
         if (sql.includes('FROM sections WHERE label')) {
           return { rowCount: 0, rows: [] };
@@ -77,13 +83,21 @@ describe('Development Dummy Data Seed & 3-Role Auth Verification', () => {
           return { rowCount: 0, rows: [] };
         }
         if (sql.startsWith('INSERT INTO trainers')) {
-          return { rowCount: 1, rows: [{ id: params[1] === 'Arun Kumar' ? 1 : 2, full_name: params[1] }] };
+          return { rowCount: 1, rows: [{ id: params[1] === 'Arun Kumar' ? 1 : 2, user_id: params[0], full_name: params[1] }] };
         }
-        if (sql.includes('FROM trainer_assignments')) {
+        if (sql.includes('FROM training_batches WHERE batch_code')) {
           return { rowCount: 0, rows: [] };
         }
-        if (sql.startsWith('INSERT INTO trainer_assignments')) {
-          const a = { id: insertedAssignments.length + 1, section_id: params[3], trainer_id: params[4] };
+        if (sql.startsWith('INSERT INTO training_batches')) {
+          const b = { id: insertedBatches.length + 1, batch_name: params[0], batch_code: params[1] };
+          insertedBatches.push(b);
+          return { rowCount: 1, rows: [b] };
+        }
+        if (sql.includes('FROM trainer_batch_assignments')) {
+          return { rowCount: 0, rows: [] };
+        }
+        if (sql.startsWith('INSERT INTO trainer_batch_assignments')) {
+          const a = { id: insertedAssignments.length + 1, batch_id: params[0], trainer_id: params[1], assigned_at: new Date().toISOString() };
           insertedAssignments.push(a);
           return { rowCount: 1, rows: [a] };
         }
@@ -103,23 +117,19 @@ describe('Development Dummy Data Seed & 3-Role Auth Verification', () => {
 
     const summary = await devSeed();
 
-    expect(summary.college.code).toBe('DCCE001');
+    expect(summary.colleges).toHaveLength(2);
     expect(summary.academicYear.label).toBe('2026–2027');
-    expect(summary.department.name).toBe('Computer Science and Engineering');
     expect(summary.sections.map((s) => s.label)).toEqual(['A', 'B']);
     expect(summary.admin.email).toBe('admin@tieclub.test');
     expect(summary.trainers).toHaveLength(2);
-    expect(summary.students).toHaveLength(5);
+    expect(summary.batches).toHaveLength(3);
+    expect(summary.students).toHaveLength(6);
 
     // Every password must be bcrypt-hashed, never plaintext
-    expect(insertedUsers).toHaveLength(8);
+    expect(insertedUsers).toHaveLength(9);
     for (const u of insertedUsers) {
       expect(u.password_hash).toMatch(/^\$2[aby]\$/);
     }
-
-    // Section A -> Arun Kumar (trainer 1), Section B -> Priya Sharma (trainer 2)
-    expect(summary.students.slice(0, 3).every((s) => s.expectedTrainer === 'Arun Kumar')).toBe(true);
-    expect(summary.students.slice(3, 5).every((s) => s.expectedTrainer === 'Priya Sharma')).toBe(true);
   });
 
   it('authenticates ADMIN, TRAINER, and STUDENT and accesses each role dashboard', async () => {

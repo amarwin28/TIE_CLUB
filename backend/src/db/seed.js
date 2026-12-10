@@ -81,7 +81,7 @@ async function seed() {
        VALUES ($1, $2, 'ADMIN', 'ACTIVE')
        ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash
        RETURNING id`,
-      ['admin@tieclub.edu', adminHash]
+      ['contact@tieglobal.in', adminHash]
     );
     const adminUserId = adminUser.rows[0].id;
 

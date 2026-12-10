@@ -419,6 +419,7 @@ async function listStudents(req, res, next) {
       departmentId,
       sectionId,
       trainerId,
+      batchId,
     } = req.query;
 
     const conditions = [];
@@ -426,7 +427,7 @@ async function listStudents(req, res, next) {
 
     if (search.trim()) {
       params.push(`%${search.trim()}%`);
-      conditions.push(`(s.full_name ILIKE $${params.length} OR s.student_code ILIKE $${params.length})`);
+      conditions.push(`(s.full_name ILIKE $${params.length} OR s.student_code ILIKE $${params.length} OR u.email ILIKE $${params.length})`);
     }
     if (collegeId) {
       params.push(Number(collegeId));
@@ -444,9 +445,21 @@ async function listStudents(req, res, next) {
       params.push(Number(sectionId));
       conditions.push(`s.section_id = $${params.length}`);
     }
+    if (batchId) {
+      params.push(Number(batchId));
+      conditions.push(
+        `EXISTS (SELECT 1 FROM student_batch_memberships sbm WHERE sbm.student_id = s.id AND sbm.batch_id = $${params.length} AND sbm.status = 'ACTIVE')`
+      );
+    }
     if (trainerId) {
       params.push(Number(trainerId));
-      conditions.push(`ta.trainer_id = $${params.length}`);
+      conditions.push(
+        `(ta.trainer_id = $${params.length} OR EXISTS (
+           SELECT 1 FROM student_batch_memberships sbm
+           JOIN trainer_batch_assignments tba ON tba.batch_id = sbm.batch_id AND tba.status = 'ACTIVE'
+           WHERE sbm.student_id = s.id AND sbm.status = 'ACTIVE' AND tba.trainer_id = $${params.length}
+         ))`
+      );
     }
 
     const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -454,6 +467,7 @@ async function listStudents(req, res, next) {
     const countQuery = `
       SELECT COUNT(*)::int AS total
       FROM students s
+      JOIN users u ON u.id = s.user_id
       LEFT JOIN trainer_assignments ta
         ON ta.college_id = s.college_id
        AND ta.academic_year_id = s.academic_year_id
@@ -471,7 +485,22 @@ async function listStudents(req, res, next) {
              ay.id AS academic_year_id, ay.label AS academic_year_label,
              d.id AS department_id, d.name AS department_name, d.code AS department_code,
              sec.id AS section_id, sec.label AS section_label,
-             t.id AS trainer_id, t.full_name AS trainer_name
+             t.id AS trainer_id,
+             COALESCE(
+               (SELECT string_agg(DISTINCT t2.full_name, ', ')
+                FROM student_batch_memberships sbm2
+                JOIN trainer_batch_assignments tba2 ON tba2.batch_id = sbm2.batch_id AND tba2.status = 'ACTIVE'
+                JOIN trainers t2 ON t2.id = tba2.trainer_id
+                WHERE sbm2.student_id = s.id AND sbm2.status = 'ACTIVE'),
+               t.full_name
+             ) AS trainer_name,
+             COALESCE(
+               (SELECT string_agg(tb.batch_name, ', ')
+                FROM student_batch_memberships sbm3
+                JOIN training_batches tb ON tb.id = sbm3.batch_id
+                WHERE sbm3.student_id = s.id AND sbm3.status = 'ACTIVE'),
+               '-'
+             ) AS batch_name
       FROM students s
       JOIN users u ON u.id = s.user_id
       JOIN colleges c ON c.id = s.college_id

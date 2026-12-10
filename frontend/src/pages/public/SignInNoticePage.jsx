@@ -17,7 +17,7 @@ export function SignInNoticePage() {
           </div>
 
           <Heading level="lg" style={{ marginBottom: '0.75rem' }}>
-            TIE CLUB Portal Sign In
+            TIE Portal Sign In
           </Heading>
 
           <Text tone="muted-light" style={{ marginBottom: '1.25rem' }}>

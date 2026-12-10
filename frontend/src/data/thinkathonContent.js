@@ -1,12 +1,12 @@
 export const THINKATHON_EVENT = {
-  presenter: 'TIE CLUB PRESENTS',
+  presenter: 'TIE PRESENTS',
   title: 'THE INDIAN THINKATHON',
   tagline: 'The Power to Think. The Courage to Do.',
   intro:
     "Bringing India's brightest minds together to challenge limits, push their potential and take on opportunities that go beyond the classroom.",
   details: [
     { label: 'Event Date', value: '15–20 February 2027', key: 'date' },
-    { label: 'Format', value: 'In-person & Virtual', key: 'format' },
+    { label: 'Mode', value: 'In-person & Virtual', key: 'format' },
     { label: 'Venue', value: 'Chennai', key: 'venue' },
     { label: 'Prize Pool', value: '₹175,000', key: 'prize' },
   ],
@@ -94,29 +94,25 @@ export const THINKATHON_OPPORTUNITIES = {
   ],
 };
 
-export const THINKATHON_QUESTIONS = [
+export const THINKATHON_FAQ = [
   {
-    number: '01',
     question: 'What is the Indian Thinkathon?',
-    targetId: 'about-thinkathon',
-    hint: 'Discover the national platform, mission, and vision',
+    answer:
+      'The Indian Thinkathon is a national-level competition presented by TIE that brings together college students from across India to explore ideas, challenge perspectives, and discover abilities that go beyond the classroom.',
   },
   {
-    number: '02',
     question: 'What can I participate in?',
-    targetId: 'categories',
-    hint: 'Explore all five official competition categories',
+    answer:
+      'You can participate in five unique competition categories: Open Mic – Stories That Move, The Great Indian Debate, The Leadership Arena, Think Tank – The Real Pitch (Team of Two), and The Team Presentation (Team of Two).',
   },
   {
-    number: '03',
     question: 'What opportunities will I get?',
-    targetId: 'opportunities',
-    hint: 'See industry connections, internships, and mentorship',
+    answer:
+      'More than recognition, Thinkathon opens up opportunities to connect with industry leaders, explore internships, gain mentorship, and develop promising ideas further.',
   },
   {
-    number: '04',
     question: 'How do I register?',
-    targetId: 'register-cta',
-    hint: 'Open registration for students, faculty, and participants across India',
+    answer:
+      'Click the Register Now button and complete the registration form with your Full Name, Institution / College, City, Email Address, Phone Number, and Participant Type.',
   },
 ];

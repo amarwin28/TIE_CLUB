@@ -16,7 +16,7 @@ async function getEventInfo(_req, res) {
   res.json({
     success: true,
     data: {
-      presenter: 'TIE CLUB PRESENTS',
+      presenter: 'TIE PRESENTS',
       title: 'THE INDIAN THINKATHON',
       tagline: 'The Power to Think. The Courage to Do.',
       description:
